@@ -104,3 +104,80 @@ h1 img{width:min(76vw,37vh,450px);filter:drop-shadow(0 2px 0 #a4491b) drop-shado
 .challenge #options .gold{margin-inline:9%;min-width:193px}
 @media(max-height:530px){#dashbar{width:94%;bottom:calc(5px + env(safe-area-inset-bottom)*.4)}#blink{min-width:110px;height:38px;font-size:14px}#combo strong{font-size:21px}#threat{top:66px;font-size:14px}#wave{top:12px}.challenge #options .gold{margin-inline:0}.stats{margin:6px}#info{line-height:1.1}}
 @media(max-width:374px){.sub{gap:7px}.sub .link{font-size:14px;gap:4px}#expert{padding-inline:7px}.sub small{display:none}#wave{font-size:13px}#dashbar{bottom:calc(10px + env(safe-area-inset-bottom)*.7)}.challenge #lives{gap:1px}.challenge #score{font-size:24px}#threat{font-size:14px}#actions .lead{letter-spacing:0}}
+
+/* Keep the same flight coordinates and hit targets in either language. */
+@font-face{font-family:Naskh;src:url(art/naskh-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Naskh;src:url(art/naskh-bold.woff2) format("woff2");font-weight:700;font-display:swap}
+#language{color:#ffe5a1;background:linear-gradient(155deg,#172f52e6,#081c3ddd);height:42px;border:1px solid #ffde9670;border-radius:22px;padding:0 12px;gap:6px;box-shadow:0 3px 12px #04112129;font:600 15px/1.3 "PingFang SC","Microsoft YaHei",sans-serif}
+#language[lang=ug]{font:700 18px/1.6 Naskh,serif}
+#language svg{height:18px;width:18px;stroke-width:1.65}
+#ugTitle{display:inline-flex;align-items:center;flex-direction:column;animation:rise .6s ease-out;line-height:1.58;color:#fff1ce;text-shadow:0 2px 0 #b85822,0 4px 8px #001634,0 0 12px #102044ab}
+#ugTitle strong{font-size:min(10vw,6.2vh,68px);white-space:nowrap;display:block}
+#ugTitle em{display:flex;align-items:center;gap:13px;font-size:min(5.8vw,3.75vh,36px);font-style:normal;color:#ffe3a1}
+#ugTitle em:before,#ugTitle em:after{content:'';height:1px;width:min(15vw,9vh);background:linear-gradient(90deg,transparent,#ffdd9d)}
+#ugTitle em:after{transform:rotate(180deg)}
+:lang(ug):root{--serif:Naskh,serif}
+html[lang=ug] body{font:18px/1.65 Naskh,serif}
+html[lang=ug] h1{top:calc(14% + env(safe-area-inset-top)*.5)}
+html[lang=ug] #best{font-size:17px}
+html[lang=ug] :is(.gold,.link,.panel h2,#chain,#actions .lead){letter-spacing:normal;text-indent:0}
+html[lang=ug] .gold{font-weight:700;line-height:1.55;font-size:clamp(22px,3vh,27px)}
+html[lang=ug] #actions .lead{font-size:clamp(17px,2.35vh,22px)}
+html[lang=ug] .link{font-size:18px}
+html[lang=ug] .sub{gap:10px}
+html[lang=ug] .panel h2{font-size:26px;line-height:1.52;margin:12px 0 10px}
+html[lang=ug] #close{left:12px;right:auto}
+html[lang=ug] #content .line{text-align:right;margin:8px 0}
+html[lang=ug] :is(#content p,.line span,.rack button,#content .meta,.stats div){font-size:17px;line-height:1.6}
+html[lang=ug] .rack small{font-size:14px}
+html[lang=ug] .stats div+div{border-left:0;border-right:1px solid #aec3d143}
+html[lang=ug] .resultScore{direction:ltr}
+html[lang=ug] .resultScore small{font:700 18px Naskh}
+html[lang=ug] .panel .gold{font-size:21px}
+html[lang=ug] #options{flex-wrap:wrap}
+html[lang=ug] #dashbar{direction:ltr}
+html[lang=ug] :is(#blink,#combo){direction:rtl;font-size:17px;text-align:right}
+html[lang=ug] #combo p{display:flex;align-items:baseline;gap:6px;justify-content:flex-start}
+html[lang=ug] #combo b{margin-left:0}
+html[lang=ug] #blink{padding-inline:10px}
+html[lang=ug] :is(#threat,#notice,#cue){width:max-content;max-width:96%;text-align:center;font-size:17px;padding:5px 16px;line-height:1.55;white-space:normal}
+html[lang=ug] #threat{background:linear-gradient(90deg,transparent,#091731d9 12% 88%,transparent)}
+html[lang=ug] :is(#wave,#route){gap:0 3px;justify-content:space-evenly;font-size:16px;line-height:1.35;width:min(42vw,265px)}
+html[lang=ug] :is(#zone,#place,#timer,#remain){white-space:nowrap}
+html[lang=ug] #chain{font-size:17px;width:max-content}
+html[lang=ug] :is(#chain,#wave,#route) .gauge i{transform-origin:right}
+html[lang=ug] #expert{font-size:16px;padding-inline:8px}
+html[lang=ug] #actions:has(#expert) .sub small{display:none}
+@media(max-width:410px){
+ #tools{gap:6px}#best{padding:0 10px;gap:6px}
+ #language{padding-inline:10px;gap:5px}
+ html[lang=ug] .sub{gap:7px}
+ html[lang=ug] .sub .link{gap:5px;font-size:16px}
+ html[lang=ug] #expert{font-size:15px;padding-inline:6px}
+ html[lang=ug] .sub:has(#expert) svg{display:none}
+}
+@media(max-width:374px),(max-height:630px){
+ #language{height:36px;padding-inline:9px}#language svg{display:none}
+ #tools{gap:5px}
+ html[lang=ug] :is(#wave,#route){font-size:15px;width:40vw}
+ html[lang=ug] .panel h2{font-size:23px}
+ html[lang=ug] #combo strong{font-size:23px}
+ html[lang=ug] .panel .gold{font-size:19px}
+ html[lang=ug] #content .line{gap:6px}
+ html[lang=ug] .line canvas{width:37px;height:37px}
+}
+@media(max-width:359px){
+ #best span{display:none}
+ html[lang=ug] .sub{gap:6px}
+ html[lang=ug] :is(#zone,#place){flex-basis:100%}
+ html[lang=ug] #combo p{gap:3px}
+ html[lang=ug] #blink{min-width:122px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ html[lang=ug] h1{top:6%}
+ #ugTitle strong{font-size:7.4vh}#ugTitle em{font-size:4.6vh}
+ html[lang=ug] #actions .lead,html[lang=ug] .link{font-size:16px}
+ html[lang=ug] #actions .gold{font-size:20px}
+ html[lang=ug] .panel h2{margin:2px auto 5px}
+ html[lang=ug] #threat{top:53px}
+}

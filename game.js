@@ -7,7 +7,8 @@ const rnd=(a,b)=>mix(a,b,Math.random()),pick=a=>a[Math.floor(Math.random()*a.len
 const save=(k,v)=>{try{localStorage.setItem('kashgar1.'+k,''+v)}catch(e){}};
 const read=k=>{try{return Number(localStorage.getItem('kashgar1.'+k))||0}catch(e){return 0}};
 let best=read('score'),sound=!read('muted'),skin=clamp(read('skin')|0,0,2),mode='home',modal='',w,h,scale,field,floorY,skyY,dpr,step,raf=0,now=0,last=0;
-const skins=[['绯霞',0,0],['碧海',360,167],['月华',850,254]];
+const localizedSkins=()=>[[tr('绯霞'),0,0],[tr('碧海'),360,167],[tr('月华'),850,254]];
+let skins=localizedSkins();
 if(best<skins[skin][1])skin=0;
 const art={},music=$('music'),images={};
 function load(k){
@@ -48,7 +49,8 @@ function tint(){
  if(modal==='skins')previews();
 }
 measure();load('atlas');window.addEventListener('resize',measure);
-const stages=['晨光屋顶','花影小巷','暮色归途'];
+const localizedStages=()=>[tr('晨光屋顶'),tr('花影小巷'),tr('暮色归途')];
+let stages=localizedStages();
 const frames=['dawn','lane'];
 function preload(){['dawn','lane','reunion'].forEach(load)}
 let ac;
@@ -69,7 +71,7 @@ function tone(freq,amp=.062,len=.29,delay=0,type='sine',to=0){
 }
 function melody(notes){notes.forEach((n,i)=>tone(n,.073,.55,i*.1))}
 function soundState(){
- $('audio').setAttribute('aria-label',sound?'关闭声音':'打开声音');$('audio').innerHTML='<svg><use href="#'+(sound?'sound':'mute')+'"/></svg>';
+ $('audio').setAttribute('aria-label',sound?tr('关闭声音'):tr('打开声音'));$('audio').innerHTML='<svg><use href="#'+(sound?'sound':'mute')+'"/></svg>';
 }
 $('audio').onclick=()=>{sound=!sound;save('muted',+!sound);soundState();if(!sound)music.pause();else{startAudio();tone(656)}};
 soundState();
@@ -104,13 +106,13 @@ const hearts=$('lives').innerHTML;
 function ui(){
  show('arcade',!!arcade && ['play','pause'].includes(mode));
  $('stage').classList.toggle('challenge',!!arcade);
- ['home','best','guide'].forEach(k=>show(k,mode==='home'));
+ ['home','best','guide','language'].forEach(k=>show(k,mode==='home'));
  ['hud','status','hold'].forEach(k=>show(k,mode==='play'||mode==='pause'));
  if(arcade)show('hud',false);
  show('top',mode!=='win'&&mode!=='fail'&&mode!=='arrive');
  let expert=$('expert');
  if(expert)expert.remove();
- if(mode==='home'&&read('cleared')){expert=document.createElement('button');expert.id='expert';expert.className='link';expert.textContent='极夜挑战';expert.onclick=()=>challenge(true);$('classic').after(expert)}
+ if(mode==='home'&&read('cleared')){expert=document.createElement('button');expert.id='expert';expert.className='link';expert.textContent=tr('极夜挑战');expert.onclick=()=>challenge(true);$('classic').after(expert)}
  $('record').textContent=best;$('owned').textContent=skins.filter(s=>best>=s[1]).length+' / 3';
 }
 function home(){
@@ -123,7 +125,7 @@ function begin(){
  mode='play';modal='';show('cover',false);show('notice',false);preload();startAudio(true);
  game={t:0,x:0,aim:0,v:0,stage:0,items:route(),hp:3,score:0,chain:0,streak:0,bestChain:0,flowers:0,fever:0,grace:0,hurt:0,finish:0,boosts:0};
  last=performance.now();pressed=0;pointer=null;trail=[];motes=[];popups=[];
- ui();display();cue('左右滑动，接住金花',2.55);melody([440,587,880])
+ ui();display();cue(tr('左右滑动，接住金花'),2.55);melody([440,587,880])
 }
 function cue(s,d){$('cue').textContent=s;$('cue').style.opacity='1';game.cue=game.t+d}
 function notice(s){
@@ -134,13 +136,13 @@ function display(){
  const g=game;
  $('score').textContent=g.score;
  Array.from($('lives').children).forEach((n,j)=>n.classList.toggle('lost',g.hp<=j));
- $('lives').setAttribute('aria-label','剩余 '+g.hp+' 颗心');$('place').textContent=stages[g.stage];
+ $('lives').setAttribute('aria-label',tr('剩余 {0} 颗心',g.hp));$('place').textContent=stages[g.stage];
  $('chain').classList.toggle('active',g.fever>0);
- $('chainTxt').textContent=g.fever>0?'金翼无敌 · 双倍':'连采 '+g.chain+' / 7';
+ $('chainTxt').textContent=g.fever>0?tr('金翼无敌 · 双倍'):tr('连采 {0} / 7',g.chain);
 }
 function meters(){
  let g=game;
- const sec=Math.ceil(45-g.t)+' 秒';if($('timer').textContent!==sec)$('timer').textContent=sec;
+ const sec=tr('{0} 秒',Math.ceil(45-g.t));if($('timer').textContent!==sec)$('timer').textContent=sec;
  $('distance').style.transform='scaleX('+clamp(g.t/45)+')';
  $('charge').style.transform='scaleX('+clamp(g.fever>0?g.fever/4.2:g.chain/7)+')';
  if(g.t>g.cue)$('cue').style.opacity='0';
@@ -165,7 +167,7 @@ function check(item){
   tone(hz);tone(hz*1.5,.021,.19,.045);
   pop(x,floorY-30*scale,'+'+pts,true);burst(x,floorY,17,0);
   if(g.chain===7){
-   g.fever=4.2;g.boosts++;g.chain=0;burst(x,floorY,38,0);cue('金翼觉醒 · 无敌吸蜜',1.68);melody([587,698,880,1175])
+   g.fever=4.2;g.boosts++;g.chain=0;burst(x,floorY,38,0);cue(tr('金翼觉醒 · 无敌吸蜜'),1.68);melody([587,698,880,1175])
   }
  }else if(hit){
   if(g.fever>0){burst(x,floorY,12,0)}
@@ -173,7 +175,7 @@ function check(item){
    g.hp--;g.hurt=.35;g.grace=1.44;g.chain=0;g.streak=0;
    burst(x,floorY,22,1);tone(185,.10,.34,0,'triangle',56);pop(x,floorY-35*scale,'−1 ♥',false);
    if(g.hp===0){display();finish(false);return}
-   cue('避开紫色荆棘',.90);
+   cue(tr('避开紫色荆棘'),.90);
   }
  }
  display();
@@ -184,7 +186,7 @@ function update(dt){
  if(mode!=='play')return;
  g.t+=dt;
  const next=Math.min(2,Math.floor(g.t/15));
- if(g.stage!==next){g.stage=next;display();cue(stages[next]+' · 加速',1.32);melody([440,554,659])}
+ if(g.stage!==next){g.stage=next;display();cue(tr('{0} · 加速',stages[next]),1.32);melody([440,554,659])}
  g.grace=Math.max(g.grace-dt,0);g.hurt=Math.max(0,g.hurt-dt);
  if(g.fever>0){g.fever=Math.max(0,g.fever-dt);if(!g.fever)display()}
  if(pressed)g.aim=clamp(g.aim+dt*5.3*pressed,-2.18,2.18);
@@ -213,22 +215,22 @@ function challengeResult(st,won){
  if(won)save('cleared',1);
  const grade=won?(st.max>=60&&st.perfect>=4?'S+':st.max>=36||st.perfect>=6?'S':st.max>=20?'A':'B'):(st.max>=18?'B':'C');
  const prize=skins.filter(s=>s[1]>prev&&s[1]<=best).map(s=>s[0]);
- let tip=won?(st.hard?'极夜通关 · 再试无伤？':'已解锁更快的极夜挑战'):['贴着紫弹飞，也能续连击','红线亮起时走出标记区，或闪过光柱','弹幕快碰到光心时松手，能快速恢复瞬闪'][st.phase];
- let title=won?(st.hard?'驭风破夜':'穿过夜幕'):'止步 · '+st.zone;
- let caption=prize.length?'解锁蝶翼 · '+prize.join('、'):st.max>combo?'刷新连击纪录！':st.score>record?'挑战新纪录！':'坚持了 '+Math.floor(st.t)+' 秒';
+ let tip=won?(st.hard?tr('极夜通关 · 再试无伤？'):tr('已解锁更快的极夜挑战')):[tr('贴着紫弹飞，也能续连击'),tr('红线亮起时走出标记区，或闪过光柱'),tr('弹幕快碰到光心时松手，能快速恢复瞬闪')][st.phase];
+ let title=won?(st.hard?tr('驭风破夜'):tr('穿过夜幕')):tr('止步 · {0}',st.zone);
+ let caption=prize.length?tr('解锁蝶翼 · {0}',prize.join(tr('、'))):st.max>combo?tr('刷新连击纪录！'):st.score>record?tr('挑战新纪录！'):tr('坚持了 {0} 秒',Math.floor(st.t));
  melody(won?[523,659,784,1047]:[392,330,261]);
- let result='<div class="resultScore"><b>'+grade+'</b>'+st.score+'<small>分</small></div><p class="achieve">'+caption+'</p><div class="stats">'+[['最高连击',st.max],['擦弹',st.graze],['完美闪避',st.perfect]].map(([t,v])=>'<div><strong>'+v+'</strong>'+t+'</div>').join('')+'</div><p class="meta">历史最高 '+Math.max(combo,st.max)+' 连击 · 挑战最佳 '+Math.max(st.score,record)+' 分</p><p class="meta">'+tip+'</p>';
- panel('result',title,result,won&&!st.hard?'挑战极夜':'再战一局',()=>challenge(st.hard||won),'回到首页',home);
- if(won&&!st.hard){let retry=document.createElement('button');retry.className='link';retry.textContent='再战普通';retry.onclick=()=>challenge(false);$('options').insertBefore(retry,$('options').lastChild)}
+ let result='<div class="resultScore"><b>'+grade+'</b>'+st.score+'<small>'+tr('分')+'</small></div><p class="achieve">'+caption+'</p><div class="stats">'+[[tr('最高连击'),st.max],[tr('擦弹'),st.graze],[tr('完美闪避'),st.perfect]].map(([t,v])=>'<div><strong>'+v+'</strong>'+t+'</div>').join('')+'</div><p class="meta">'+tr('历史最高 {0} 连击 · 挑战最佳 {1} 分',Math.max(combo,st.max),Math.max(st.score,record))+'</p><p class="meta">'+tip+'</p>';
+ panel('result',title,result,won&&!st.hard?tr('挑战极夜'):tr('再战一局'),()=>challenge(st.hard||won),tr('回到首页'),home);
+ if(won&&!st.hard){let retry=document.createElement('button');retry.className='link';retry.textContent=tr('再战普通');retry.onclick=()=>challenge(false);$('options').insertBefore(retry,$('options').lastChild)}
 }
 function pause(){
  if(mode!=='play')return;
  mode='pause';pressed=0;pointer=null;music.pause();
  if(arcade){
   arcade.release();const st=arcade.state;
-  panel('pause','暂停挑战','<p>'+st.zone+' · '+(st.hard?'极夜':'普通')+' · 已飞 '+Math.floor(st.t)+' 秒</p><p>金花、擦弹和完美闪避都能续连击。<br>只有蝶身中央的光点会受伤。</p><p class="meta">拖动飞行，松手瞬闪。键盘用方向键和空格。</p>','继续挑战',resume,'回到首页',home);return
+  panel('pause',tr('暂停挑战'),'<p>'+st.zone+' · '+(st.hard?tr('极夜'):tr('普通'))+' · '+tr('已飞 {0} 秒',Math.floor(st.t))+'</p><p>'+tr('金花、擦弹和完美闪避都能续连击。')+'<br>'+tr('只有蝶身中央的光点会受伤。')+'</p><p class="meta">'+tr('拖动飞行，松手瞬闪。键盘用方向键和空格。')+'</p>',tr('继续挑战'),resume,tr('回到首页'),home);return
  }
- panel('pause','暂停飞行','<p>'+stages[game.stage]+'　·　还剩 '+Math.ceil(45-game.t)+' 秒</p><p>已采到 '+game.flowers+' 朵花，得分 '+game.score+'</p>','继续飞行',resume,'回到首页',home);
+ panel('pause',tr('暂停飞行'),'<p>'+stages[game.stage]+' · '+tr('还剩 {0} 秒',Math.ceil(45-game.t))+'</p><p>'+tr('已采到 {0} 朵花，得分 {1}',game.flowers,game.score)+'</p>',tr('继续飞行'),resume,tr('回到首页'),home);
 }
 function resume(){mode='play';modal='';show('cover',false);last=performance.now();startAudio()}
 function panel(id,title,content,main,fn,extra,more){
@@ -244,13 +246,13 @@ function finish(ok){
  const g=game,prev=best;best=Math.max(best,g.score);save('score',best);
  mode=ok?'win':'fail';ui();music.pause();if(!ok){melody([349,293,220])}else melody([587,740,880,1175]);
  const unlocked=skins.filter(s=>s[1]>prev&&s[1]<=best);
- let msg=unlocked.length?'解锁新蝶翼 · '+unlocked.map(s=>s[0]).join('、'):best>prev?'刷新最高分！':'最高分 '+best;
- let intro=ok?'<img class="story" src="art/reunion.webp" alt="母女在窗前重逢">':'<p>还差 '+Math.ceil(45-g.t)+' 秒到家。跟着金花飞，<br>连采 7 朵就能穿过荆棘。</p>';
- panel('result',ok?'飞回家了':'在花间歇一歇',intro+'<p class="points">'+g.score+'</p><p class="achieve">'+msg+'</p><p class="meta">花蜜 '+g.flowers+'　·　最高连采 '+g.bestChain+'　·　金翼 '+g.boosts+' 次</p>','再飞一次',begin,'回到首页',home);
+ let msg=unlocked.length?tr('解锁新蝶翼 · {0}',unlocked.map(s=>s[0]).join(tr('、'))):best>prev?tr('刷新最高分！'):tr('最高分 {0}',best);
+ let intro=ok?'<img class="story" src="art/reunion.webp" alt="'+tr('母女在窗前重逢')+'">':'<p>'+tr('还差 {0} 秒到家。跟着金花飞，连采 7 朵就能穿过荆棘。',Math.ceil(45-g.t))+'</p>';
+ panel('result',ok?tr('飞回家了'):tr('在花间歇一歇'),intro+'<p class="points">'+g.score+'</p><p class="achieve">'+msg+'</p><p class="meta">'+tr('花蜜 {0} · 最高连采 {1} · 金翼 {2} 次',g.flowers,g.bestChain,g.boosts)+'</p>',tr('再飞一次'),begin,tr('回到首页'),home);
 }
 function guide(){
  startAudio();tone(587);
- panel('help','极限闪避','<p>坚持 60 秒，闯过夜蛾王的弹幕。</p><div class="line"><canvas id="sampleA"></canvas><span>拖动蝴蝶自由飞行，采金花续连击。断连前尽快接下一朵。</span></div><div class="line"><canvas id="sampleB"></canvas><span>只有蝶身光心会受伤。让紫弹擦过翅膀，能加分并延长连击。</span></div><div class="line"><canvas id="sampleC"></canvas><span>松手可短暂无敌。即将中弹时闪过，连击加 3、冷却变短。每 3 次完美闪避回一颗心。</span></div><p class="meta">电脑用鼠标或方向键，空格瞬闪，P 暂停。</p>','开始挑战',()=>challenge(false),'休闲采蜜',help);
+ panel('help',tr('极限闪避'),'<p>'+tr('坚持 60 秒，闯过夜蛾王的弹幕。')+'</p><div class="line"><canvas id="sampleA"></canvas><span>'+tr('拖动蝴蝶自由飞行，采金花续连击。断连前尽快接下一朵。')+'</span></div><div class="line"><canvas id="sampleB"></canvas><span>'+tr('只有蝶身光心会受伤。让紫弹擦过翅膀，能加分并延长连击。')+'</span></div><div class="line"><canvas id="sampleC"></canvas><span>'+tr('松手可短暂无敌。即将中弹时闪过，连击加 3、冷却变短。每 3 次完美闪避回一颗心。')+'</span></div><p class="meta">'+tr('电脑用鼠标或方向键，空格瞬闪，P 暂停。')+'</p>',tr('开始挑战'),()=>challenge(false),tr('休闲采蜜'),help);
  ['flower','thorn','gold'].forEach((k,i)=>{
   const el=$('sample'+'ABC'[i]);el.width=el.height=108;const a=el.getContext('2d');
   if(i===1){
@@ -260,7 +262,7 @@ function guide(){
 }
 function help(){
  startAudio();tone(523);
- panel('help','飞行指南','<p>45 秒，穿过屋顶和小巷，飞回家。</p><div class="line"><canvas id="sampleA"></canvas><span>左右滑动或点按位置，接住金花。连续采集，得分更高。</span></div><div class="line"><canvas id="sampleB"></canvas><span>躲开紫色荆棘。撞到一次会失去一颗心，共有三颗心。</span></div><div class="line"><canvas id="sampleC"></canvas><span>连采 7 朵激活金翼，短暂无敌，自动吸入花蜜并双倍得分。</span></div><p class="meta">电脑可用鼠标或方向键，空格暂停。</p>','开始飞行',begin);
+ panel('help',tr('飞行指南'),'<p>'+tr('45 秒，穿过屋顶和小巷，飞回家。')+'</p><div class="line"><canvas id="sampleA"></canvas><span>'+tr('左右滑动或点按位置，接住金花。连续采集，得分更高。')+'</span></div><div class="line"><canvas id="sampleB"></canvas><span>'+tr('躲开紫色荆棘。撞到一次会失去一颗心，共有三颗心。')+'</span></div><div class="line"><canvas id="sampleC"></canvas><span>'+tr('连采 7 朵激活金翼，短暂无敌，自动吸入花蜜并双倍得分。')+'</span></div><p class="meta">'+tr('电脑可用鼠标或方向键，空格暂停。')+'</p>',tr('开始飞行'),begin);
  ['flower','thorn','gold'].forEach((k,i)=>{
   const el=$('sample'+'ABC'[i]);el.width=el.height=108;el.getContext('2d').drawImage(icons[k],0,0,108,108);
  })
@@ -269,10 +271,10 @@ function previews(){
  document.querySelectorAll('.rack canvas').forEach((el,i)=>{let c=el.getContext('2d');c.clearRect(0,0,el.width,el.height);wing(c,100,86,184,.04,-.13,i,0)})
 }
 function skinsList(){
- let s=skins.map((it,i)=>'<button class="'+(i===skin?'selected':'')+'"><canvas width="200" height="160"></canvas>'+it[0]+'<small>'+(i===skin?'使用中':best>=it[1]?'点击换上':it[1]+' 分解锁')+'</small></button>').join('');
- panel('skins','蝶翼图鉴','<div class="rack">'+s+'</div><p>最高分 '+best+'</p><p class="meta">单局达到指定分数即可解锁新蝶翼。</p>','换好啦',home);
+ let s=skins.map((it,i)=>'<button class="'+(i===skin?'selected':'')+'"><canvas width="200" height="160"></canvas>'+it[0]+'<small>'+(i===skin?tr('使用中'):best>=it[1]?tr('点击换上'):tr('{0} 分解锁',it[1]))+'</small></button>').join('');
+ panel('skins',tr('蝶翼图鉴'),'<div class="rack">'+s+'</div><p>'+tr('最高分 {0}',best)+'</p><p class="meta">'+tr('单局达到指定分数即可解锁新蝶翼。')+'</p>',tr('换好啦'),home);
  document.querySelectorAll('.rack button').forEach((b,i)=>b.onclick=()=>{
-  if(best<skins[i][1]){notice('还差 '+(skins[i][1]-best)+' 分解锁');return}
+  if(best<skins[i][1]){notice(tr('还差 {0} 分解锁',skins[i][1]-best));return}
   skin=i;save('skin',i);startAudio();melody([554,880]);skinsList();
  });if(art.atlas)tint();previews()
 }
@@ -289,6 +291,7 @@ if(window.PointerEvent){
  canvas.addEventListener('touchend',()=>{if(arcade&&mode==='play'){arcade.release();arcade.flash()}});canvas.addEventListener('mousemove',e=>move(e.clientX,e.clientY));
 }
 window.addEventListener('keydown',e=>{
+ if(e.target===$('language')&&e.code==='Space')return;
  if(e.key==='Escape'){if(modal)closePanel();else pause();return}
  if(arcade&&mode==='play'){
   if(e.code==='KeyP'){pause();return}
@@ -500,5 +503,11 @@ function loop(ts){
  now+=dt;
  update(dt);sky();if(mode==='home')hero();else flight();effects(dt);
 }
+$('language').onclick=()=>{
+ if(mode!=='home'||modal)return;
+ gameLang.toggle();
+ skins=localizedSkins();stages=localizedStages();
+ soundState();ui();
+};
 ui();requestAnimationFrame(loop);
 })();
