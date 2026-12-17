@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071633">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="归蝶 · 飞越喀什。拖动蝴蝶穿越弹幕，松手瞬闪，打出你的最高连击。">
+<title>归蝶 · 极限闪避</title>
+<link rel="icon" href="art/icon.png">
+<link rel="stylesheet" href="game.css?v=2">
+<link rel="preload" href="art/atlas.webp" as="image">
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m-5 0 5-5"/></symbol>
+<symbol id="cup" viewBox="0 0 24 24"><path d="M6 4h12v5a6 6 0 0 1-12 0zM6 6H2c0 4 1 6 5 6m11-6h4c0 4-1 6-5 6M12 15v5m-4 0h8"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 1 6 3.5c-1.6.85-2 1.6-2 3M12 19v.1" stroke-width="2.4"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21C10 19 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-8 11-10 13Z"/></symbol>
+<symbol id="dress" viewBox="0 0 24 24"><path d="M12 10C9 3 2 2 2 6c0 3 1 6 5 7-4 2-4 7 0 7 3 0 4-3 5-6 1 3 2 6 5 6 4 0 4-5 0-7 4-1 5-4 5-7 0-4-7-3-10 4ZM10 3l2 3 2-3"/></symbol>
+</svg>
+<main id="stage">
+ <canvas id="view" aria-label="拖动蝴蝶穿越弹幕，松手瞬闪"></canvas>
+ <div id="top">
+  <div id="best"><svg><use href="#cup"/></svg><span>最高分</span><b id="record">0</b></div>
+  <div id="status" hidden><strong id="score">0</strong><div id="lives" aria-label="三颗心"><svg><use href="#heart"/></svg><svg><use href="#heart"/></svg><svg><use href="#heart"/></svg></div></div>
+  <div id="tools">
+   <button class="orb" id="guide" aria-label="玩法说明"><svg><use href="#info"/></svg></button>
+   <button class="orb" id="audio" aria-label="关闭声音"><svg><use href="#sound"/></svg></button>
+   <button class="orb" id="hold" aria-label="暂停游戏" hidden><svg><use href="#pause"/></svg></button>
+  </div>
+ </div>
+ <section id="home">
+  <h1><img alt="归蝶 · 飞越喀什" src="art/logo.png"></h1>
+  <div id="actions">
+   <p class="lead" id="actionHint">拖动飞行　·　松手瞬闪　·　擦弹连击</p>
+   <button class="gold" id="start">闪避挑战</button>
+   <div class="sub">
+    <button id="classic" class="link"><svg viewBox="0 0 24 24"><path d="M8 7a4 4 0 1 1 8 0c6-2 8 5 3 7 3 5-3 9-7 5-4 4-10 0-7-5C0 12 2 5 8 7z"/><circle cx="12" cy="12" r="3"/></svg>休闲采蜜</button>
+    <i></i><button id="dressUp" class="link"><svg><use href="#dress"/></svg>蝶翼图鉴 <small id="owned">1 / 3</small></button>
+   </div>
+  </div>
+ </section>
+ <section id="hud" hidden>
+  <div id="route"><div id="place">晨光屋顶</div><b id="timer">45 秒</b><div class="gauge"><i id="distance"></i></div></div>
+  <div id="chain"><span id="chainTxt">连采 0 / 7</span><div class="gauge"><i id="charge"></i></div></div>
+  <div id="cue"></div>
+ </section>
+ <section id="arcade" hidden>
+  <div id="wave"><span id="zone"></span><b id="remain"></b><div class="gauge"><i id="runway"></i></div></div>
+  <div id="threat"></div>
+  <div id="dashbar">
+   <div id="combo"><p><strong id="links">0</strong> 连击 <b id="mult">×1</b></p><div class="gauge"><i id="flow"></i></div></div>
+   <button id="blink" aria-label="释放瞬闪"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg><span id="blinkText">松手瞬闪</span></button>
+  </div>
+ </section>
+ <div id="cover" hidden>
+  <section class="panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+   <button id="close" aria-label="关闭" class="orb"><svg><use href="#x"/></svg></button>
+   <div class="filigree"><i></i></div>
+   <h2 id="dialogTitle"></h2>
+   <div id="content"></div>
+   <div id="options"></div>
+  </section>
+ </div>
+ <div id="notice" role="status" hidden></div>
+</main>
+<audio src="art/theme.mp3" id="music" loop preload="none" playsinline></audio>
+<script src="dodge.js?v=2"></script>
+<script src="game.js?v=2"></script>
+</body>
+</html>
